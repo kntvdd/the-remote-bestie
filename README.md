@@ -1,40 +1,28 @@
 # The Remote Bestie
 
-A browser-based toolkit for virtual assistants and freelancers who bill by the hour. Log a shift, deduct unpaid breaks, and turn a client's shifts into a printable invoice.
+[Open the app](https://kntvdd.github.io/the-remote-bestie/) or download index.html and open it in a modern browser. No installation or account required.
 
-[Open The Remote Bestie](https://kntvdd.github.io/the-remote-bestie/)
+## Try a shift
 
-## Try an overnight shift
+In Timesheet, log 9 PM to 7 AM for Example Studio, with a 60-minute break at $10/hour. Expect nine paid hours and $90. Edit the rate to $12 and check for $108. In Invoices, select the client and use the shift start date for both dates. Pick Detailed or Compact, then print or save a PDF. Check for duplicate shifts before sending.
 
-1. In **Timesheet**, enter a fictional client such as Example Studio and a task such as Inbox review.
-2. Choose the date the shift began. Enter 9 PM to 7 AM, a 60-minute unpaid break, and $10 per hour.
-3. Select **Log shift**. On an empty timesheet, you should see 9 paid hours and $90 in gross earnings.
-4. Open **Invoices**, enter your name and invoice number, and select Example Studio. Set both dates to the shift's start date.
-5. Select **Print / Save PDF** and review the total before saving.
+Clock in starts a timer that survives a refresh if browser storage is available. Clock out fills the time fields. Review the break and click Log shift before leaving. Times use local clock minutes, ignore daylight saving adjustments and support shifts under 24 hours. Use one tab at a time.
 
-Earlier clock-out times count as the next day. Shifts use clock time without daylight saving adjustments. Invoices include every matching shift by start date, so check for duplicates before sending.
+## Tools
 
-## Other tools
+- Contacts saves client rates and billing emails, plus dated follow-ups for clients and vendors.
+- Income shows gross USD earnings by month and client. Filter before exporting CSV or Excel 2003 XML. Open XML in desktop Excel and use Save As for XLSX.
+- Pay planner estimates gross weekly and two-week pay. Enter your own PHP exchange rate and whole percentages totaling 100%.
+- World clock shows six cities for a date and time entered in your device's time zone.
+- Holidays flags selected Philippine dates for 2026 and custom dates by shift start. The list is partial and never adjusts pay.
+- Backup downloads a private JSON copy of shifts, profiles, reminders and custom dates. Restore replaces those records. Finish timers first.
 
-- **Contacts** lists client and vendor follow-ups by due date.
-- **Pay planner** estimates weekly and two-week gross pay. Enter a PHP per USD rate for peso estimates. Budget percentages must add up to 100%.
-- **World clock** converts a date and time from your device's time zone to Manila, Denver, New York, Los Angeles, London, and Seoul.
-- **Theme** switches between light and dark modes.
+## Privacy
 
-## Run locally
-
-Download index.html and open it in a modern browser with JavaScript enabled. No account, package installation, or build step is required.
-
-## Data and privacy
-
-Shifts and reminders use browser storage. They don't sync across devices or between the downloaded file and the hosted site. Local file storage varies by browser. Clearing site data can erase records. Keep separate copies of important invoices and avoid entering confidential information on shared devices.
+Records stay in browser storage and do not sync. Clearing site data can erase records. Downloaded and hosted copies use separate storage. Export backups regularly, keep them private, and use fictional data for testing.
 
 ## Contribute
 
-[Report a problem or suggest an improvement](https://github.com/kntvdd/the-remote-bestie/issues). Include your browser, steps to reproduce the issue, and expected and actual results. Use fictional data and remove personal details from screenshots.
+[Report issues](https://github.com/kntvdd/the-remote-bestie/issues) with browser, steps, expected and actual results. Remove personal information. For code changes, fork the project, edit index.html on a branch, test locally and open a pull request with your test results.
 
-For code changes, fork the repository, edit index.html on a new branch, and test locally. Open a pull request describing what changed and how you tested it. For time or billing changes, include the overnight example above.
-
-## License
-
-[MIT](LICENSE)
+[MIT License](LICENSE)

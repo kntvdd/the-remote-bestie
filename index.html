@@ -2,51 +2,66 @@
 <style>
 *{box-sizing:border-box}body{--paper:white;--line:#e6e1ef;--ink:#302544;--soft:#eee8fd;background:#f8f7fc;color:var(--ink);font:15px/1.5 system-ui;margin:auto;padding:4vw;max-width:1120px}body.dark{color-scheme:dark;--paper:#251f33;--ink:#f6efff;--line:#453956;--soft:#403256;background:#171320}
 header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}header strong{font: bold 23px Georgia}nav{margin:28px 0;gap:6px}button,input,select{border:1px solid var(--line);background:var(--paper);color:inherit;font:inherit;border-radius:10px;padding:10px 13px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#9971ee}button.active,form button{background:#6941bc;color:white}section{display:none}section.active{display:block}article,form,.hero{padding:clamp(16px,3vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:21px;margin:16px 0;overflow-wrap:anywhere}.hero{background:radial-gradient(circle at 90% 120%,#c4a9ff77 0 19%,transparent 19% 22%,#c4a9ff55 22% 30%,transparent 30%),var(--soft)}h1{font:36px Georgia;margin:5px 0 20px}h2{font-size:19px;margin:0 0 12px}small,label,footer{font-size:13px;font-weight:500}b{font-size:24px;display:block}form,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:16px;align-items:end}input,select{display:block;width:100%;margin-top:5px}.row{border-top:1px solid var(--line);padding:13px 0}.row span{flex:1;min-width:130px}footer{margin-top:25px}#bill{display:none}@media print{body>*{display:none!important}#bill{display:block!important;color:black;background:white}#bill p{break-inside:avoid}body{background:white;color-scheme:light}}
-</style>
+button{font-size:14px}header strong:after{content:"  v1.1";font:12px system-ui}nav{gap:5px}nav button{padding:10px}progress{accent-color:#8855d7;width:100%;height:18px}.bar{margin:14px 0}.bar span{float:right}#timer{font-variant-numeric:tabular-nums}.row button{padding:7px 12px}input,select{min-width:0}#bill{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}th,td{text-align:left;border-bottom:1px solid #ccc;padding:9px 4px}td:last-child,th:last-child{text-align:right}tr{break-inside:avoid}#bill h1{border-top:6px solid #7543ba;padding-top:20px}#bill.compact h1{font: bold 24px system-ui;border-color:#222}#bill.compact td{padding:5px}#bill b{text-align:right;margin-top:20px}a{color:inherit}#statusline{line-height:1.7}section>article:first-child{margin-top:0}</style>
 <header><strong>✦ The Remote Bestie</strong><button onclick="document.body.classList.toggle('dark')">◐ Theme</button></header>
 <nav></nav>
 <section class="active"><div class="hero"><small>WORKSPACE &nbsp; / &nbsp; ALL SHIFTS</small><h1>Your workday</h1><div class="grid" id="stats"></div></div>
-<form id="shift"><label>Client<input required name="client" list="names" pattern=".*\S.*"></label><label>Start date<input required type="date" name="day"></label><label>Task<input required name="task"></label><label>Clock in<input required type="time" name="start"></label><label>Clock out<input required type="time" name="end"></label><label>Unpaid break (min)<input required type="number" min="0" value="60" name="pause"></label><label>USD per hour<input required type="number" min="0" step=".01" name="rate"></label><button>+ Log shift</button></form>
-<small>Earlier clock-out times count as next day. Hours use clock time without daylight saving adjustments.</small><article><h2>Shift history</h2><div id="logs"></div></article></section>
-<section><h1>Invoices</h1><form id="invoice"><label>From<input name="sender" required></label><label>Bill to<select name="client" required id="clients"></select></label><label>Invoice number<input name="num" required value="001"></label><label>First shift date<input type="date" name="first" required></label><label>Last shift date<input type="date" name="last" required></label><button>Print / Save PDF</button></form>Log shifts first. The invoice includes every shift starting within the selected dates for that client.</section>
-<section><h1>People & follow-ups</h1><form id="person"><label>Type<select name="kind"><option>Client</option><option>Vendor</option></select></label><label>Name<input required name="who"></label><label>Next action<input required name="action"></label><label>Follow up<input type="date" required name="due"></label><button>+ Add reminder</button></form><article id="people"></article></section>
+<div class="row"><div><small>SHIFT TIMER · DEVICE TIME</small><b id="timer">00:00:00</b></div><button id="clock">Clock in</button><button id="discard" hidden>Discard timer</button></div>
+<small id="hint">Clock out to fill the times below, then review your break and log the shift.</small>
+<form id="shift"><label>Client<input required name="client" list="names" pattern=".*\S.*"></label><label>Start date<input required type="date" name="day"></label><label>Task<input required name="task"></label><label>Clock in<input required type="time" name="start"></label><label>Clock out<input required type="time" name="end"></label><label>Unpaid break (min)<input required type="number" min="0" value="60" name="pause"></label><label>USD per hour<input required type="number" min="0" step=".01" name="rate"></label><button id="submitShift">+ Log shift</button><button hidden type="button" id="cancelEdit">Cancel edit</button></form>
+<div id="holiday"></div><small>Earlier clock-out times count as next day. Hours use clock time without daylight saving adjustments.</small><article><h2>Shift history</h2><div id="logs"></div></article></section>
+<section><h1>Invoices</h1><form id="invoice"><label>From<input name="sender" required></label><label>Bill to<select name="client" required id="clients"></select></label><label>Invoice number<input name="num" required value="001"></label><label>First shift date<input type="date" name="first" required></label><label>Last shift date<input type="date" name="last" required></label><label>Layout<select name="layout"><option>Detailed</option><option>Compact</option></select></label><label>Due date<input type="date" name="due"></label><label>Payment note<input name="note"></label><button>Print / Save PDF</button></form>Log shifts first. The invoice includes every shift starting within the selected dates for that client.</section>
+<section><h1>People & follow-ups</h1><form id="profile"><label>Client name<input name="name" required pattern=".*\S.*"></label><label>Billing email<input type="email" name="email"></label><label>Default USD per hour<input type="number" required min="0" step=".01" name="rate"></label><button>Save profile</button></form><small>Saving the same name updates its profile. Past shifts keep their original rates.</small><article id="profiles"></article><h2>Follow-ups</h2><form id="person"><label>Type<select name="kind"><option>Client</option><option>Vendor</option></select></label><label>Name<input required name="who"></label><label>Next action<input required name="action"></label><label>Follow up<input type="date" required name="due"></label><button>+ Add reminder</button></form><article id="people"></article></section>
 <section><h1>Pay & budget</h1><form id="pay"><label>USD per hour<input required type="number" min="0" step=".01" value="10"></label><label>Paid hours per week<input required type="number" min="0" max="168" step=".01" value="40"></label><label>PHP per USD (optional)<input type="number" min=".01" step=".0001"></label></form><div class="hero" id="estimate"></div><h2>Split your two-week pay (%)</h2><form id="split"></form><article id="allocation"></article></section>
 <section><h1>World clock</h1><label>Choose a time in your device’s time zone<input type="datetime-local" id="moment"></label><article id="zones"></article></section>
+<section><h1>Income</h1><label>Filter by month<input id="month" type="month"></label><div id="charts"></div><button id="csv">Export CSV</button> <button id="excel">Excel workbook (.xml)</button><p>Exports follow the month filter. Open the XML workbook in desktop Excel.</p></section>
+<section><h1>Philippine holidays</h1><p>Selected 2026 dates from <a href="https://pco.gov.ph/news_releases/pbbm-issues-proclamation-declaring-regular-holidays-special-non-working-days-for-2026/">Proclamation 1006</a>. Add missing dates or client holidays below. Reminders use the shift start date and never change pay.</p><form id="event"><label>Date<input required type="date" name="day"></label><label>Holiday<input required name="title"></label><button>Add date</button></form><article id="dates"></article></section>
+<section><h1>Backup & restore</h1><article><h2>Keep a private copy</h2><p>Includes shifts, contacts, profiles and custom dates. Finish any timer first. This file is unencrypted. Never upload it to GitHub.</p><button id="backup">Download JSON backup</button></article><article><h2>Replace saved records</h2><p>Back up current records before restoring. Only choose your own backup.</p><input aria-label="Restore backup" type="file" accept=".json" id="restore"></article></section>
 <datalist id="names"></datalist><footer id="statusline">Saved in this browser only · Clearing site data deletes records. Use fictional examples on shared devices. Pay estimates exclude taxes and fees.</footer><div id="bill"></div>
 <script>
 const $=id=>document.getElementById(id), money=(v,c='USD')=>v.toLocaleString('en-US',{style:'currency',currency:c}), today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function add(parent,tag,value){let el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
-;['Timesheet','Invoices','Contacts','Pay planner','World clock'].forEach((title,i)=>{
+;['Timesheet','Invoices','Contacts','Pay planner','World clock','Income','Holidays','Backup'].forEach((title,i)=>{
 let btn=add(document.querySelector('nav'),'button',title)
 btn.onclick=()=>['nav button','section'].forEach(s=>document.querySelectorAll(s).forEach((el,j)=>el.classList.toggle('active',i===j)))
 if(!i)btn.click()
 })
 let db={logs:[],people:[]},key='remote-bestie-v1'
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
+db.profiles??=[];db.events??=[]
+let edit=null
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{$('statusline').textContent='Storage unavailable. Records only last until this page closes.'}render()}
 const sum=(rows,k)=>rows.reduce((n,r)=>n+r[k],0),duration=m=>Math.floor(m/60)+'h '+m%60+'m'
 function describe(r){return r.day+' · '+r.task+' · '+r.start+'–'+r.end+' · '+r.pause+' min break · '+duration(r.minutes)+' × '+money(+r.rate)+'/hr · '+money(r.cents/100)}
-function render(){
+function render(){extras();
 $('stats').replaceChildren()
 for(let [k,v] of Object.entries({'Paid time':duration(sum(db.logs,'minutes')),'Gross earnings':money(sum(db.logs,'cents')/100),'Shifts':db.logs.length}))add(add($('stats'),'div',k),'b',v)
 for(let id of ['clients','names']){
 $(id).replaceChildren()
-for(let name of new Set([...db.logs.map(r=>r.client),...(id==='names'?db.people.filter(r=>r.kind==='Client').map(r=>r.who):[])]))add($(id),'option',name).value=name}
+for(let name of new Set([...db.logs.map(r=>r.client),...(id==='names'?db.profiles.map(x=>x.name).concat(db.people.filter(r=>r.kind==='Client').map(r=>r.who)):[])]))add($(id),'option',name).value=name}
 for(let id of ['logs','people']){
 $(id).textContent=db[id].length?'':id==='logs'?'Your first shift will appear here.':'No reminders yet.'
 db[id].forEach((r,i)=>{let row=add($(id),'div','');row.className='row'
 add(row,'span',id==='logs'?r.client+' · '+describe(r):r.due+' · '+r.kind+' · '+r.who+' — '+r.action)
-add(row,'button','Remove').onclick=()=>{if(confirm('Remove this entry?')){db[id].splice(i,1);save()}}})}}
+if(id==='logs')add(row,'button','Edit').onclick=()=>editShift(r)
+add(row,'button','Remove').onclick=()=>{if(confirm('Remove this entry?')){if(edit===r)resetShift();db[id].splice(i,1);save()}}})}}
 const data=f=>Object.fromEntries(new FormData(f)), mins=t=>60*Number(t.slice(0,2))+Number(t.slice(3))
 $('shift').elements.day.value=today().slice(0,10)
 $('shift').onsubmit=e=>{e.preventDefault();let r=data(e.target);r.client=r.client.trim()
 r.minutes=(mins(r.end)-mins(r.start)+1440)%1440-r.pause
 if(r.minutes<=0)return alert('Check your times and break. Paid time must be positive.')
-r.cents=Math.round(r.minutes*Math.round(r.rate*100)/60);db.logs.unshift(r);save();e.target.elements.task.value=''}
+r.cents=Math.round(r.minutes*Math.round(r.rate*100)/60);if(edit)db.logs[db.logs.indexOf(edit)]=r;else db.logs.unshift(r);resetShift();save()}
 $('person').onsubmit=e=>{e.preventDefault();db.people.push(data(e.target));db.people.sort((a,b)=>a.due.localeCompare(b.due));save();e.target.reset()}
 $('invoice').onsubmit=e=>{e.preventDefault();let r=data(e.target),rows=db.logs.filter(x=>x.client===r.client&&x.day>=r.first&&x.day<=r.last).sort((a,b)=>a.day.localeCompare(b.day)),p=$('bill')
 if(!rows.length)return alert('No matching shifts. Check the dates and client.')
-p.replaceChildren();add(p,'h1','Invoice #'+r.num);add(p,'p','Issued '+today().slice(0,10)+' · From '+r.sender);add(p,'h2','Bill to '+r.client);rows.forEach(x=>add(p,'p',describe(x)));add(p,'b','Total due (USD) '+money(sum(rows,'cents')/100));window.print()}
+p.replaceChildren();p.className=r.layout.toLowerCase()
+add(p,'h1','Invoice #'+r.num);add(p,'p','Issued '+today().slice(0,10)+(r.due?'   •   Due '+r.due:''))
+add(p,'h2',r.sender);add(p,'p','Bill to '+r.client+'   '+(db.profiles.find(x=>x.name===r.client)?.email||''))
+add(p,'p',r.first+' through '+r.last+'   •   '+duration(sum(rows,'minutes'))+' paid')
+let table=add(p,'table',''),head=table.createTHead().insertRow(),body=table.createTBody()
+for(let title of ['Date','Service','Paid time','Rate / hr','USD'])add(head,'th',title)
+for(let x of rows){let tr=body.insertRow();for(let v of [x.day,x.task+(r.layout==='Detailed'?' ('+x.start+'–'+x.end+', '+x.pause+' min break)':''),duration(x.minutes),money(+x.rate),money(x.cents/100)])add(tr,'td',v)}
+add(p,'b','Total due (USD) '+money(sum(rows,'cents')/100));add(p,'p',r.note);window.print()}
 let categories=['Basics','Guilt-free','Debt','Short-term goals','Long-term wealth']
 categories.forEach((s,i)=>{let x=add(add($('split'),'label',s),'input');x.type='number';x.required=true;x.min=0;x.max=100;x.value=[55,5,10,15,15][i]})
 function calc(){let [rate,h,fx]=Array.from($('pay').elements,x=>+x.value),a=Array.from($('split').elements,x=>+x.value),w=rate*h,p=$('allocation')
@@ -55,5 +70,95 @@ if(!$('pay').checkValidity()||!$('split').checkValidity()||a.reduce((n,x)=>n+x,0
 p.replaceChildren();categories.forEach((s,i)=>{let v=2*w*a[i]/100;add(p,'p',s+'  ·  '+money(v)+(fx?'  /  '+money(v*fx,'PHP'):''))})}
 for(let id of ['split','pay']){$(id).oninput=calc;$(id).onsubmit=e=>e.preventDefault()}
 $('moment').value=today();$('moment').oninput=()=>{$('zones').replaceChildren();if($('moment').value)for(let timeZone of ['Asia/Manila','America/Denver','America/New_York','America/Los_Angeles','Europe/London','Asia/Seoul'])add($('zones'),'p',timeZone.split('/')[1].replaceAll('_',' ')+' · '+new Date($('moment').value).toLocaleString('en-US',{timeZone,dateStyle:'medium',timeStyle:'short'}))}
+const fields=$('shift').elements
+function editShift(r){
+ if(db.timer)return alert('Finish your timer first.')
+ edit=r
+ for(let k of ['client','day','task','start','end','pause','rate'])fields[k].value=r[k]
+ $('submitShift').textContent='Save changes';$('cancelEdit').hidden=false;flag();fields.client.focus()
+}
+function resetShift(){
+ edit=null;$('shift').reset();fields.day.value=today().slice(0,10)
+ $('submitShift').textContent='+ Log shift';$('cancelEdit').hidden=true;flag()
+}
+$('cancelEdit').onclick=resetShift
+fields.client.onchange=()=>{let p=db.profiles.find(x=>x.name===fields.client.value);if(p)fields.rate.value=p.rate}
+$('profile').onsubmit=e=>{e.preventDefault();let p=data(e.target);p.name=p.name.trim();db.profiles=db.profiles.filter(x=>x.name!==p.name);db.profiles.push(p);e.target.reset();save()}
+function tick(){
+ let t=db.timer,n=t?Math.max(0,Math.floor((Date.now()-t.at)/1000)):0
+ $('timer').textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')
+ $('clock').textContent=t?'Clock out':'Clock in';$('discard').hidden=!t
+}
+setInterval(tick,1000)
+$('discard').onclick=()=>{if(confirm('Discard running timer?')){delete db.timer;save()}}
+$('clock').onclick=()=>{
+ if(edit)return alert('Finish editing first.')
+ if(!db.timer){db.timer={at:Date.now(),stamp:today()};save();return}
+ let stamp=today(),t=db.timer
+ if(Date.now()-t.at>=86400000)return alert('Split shifts of 24 hours or longer manually. Started '+t.stamp)
+ if(stamp===t.stamp)return alert('Timesheets use whole clock minutes. Wait for the next minute.')
+ fields.day.value=t.stamp.slice(0,10);fields.start.value=t.stamp.slice(11);fields.end.value=stamp.slice(11)
+ delete db.timer;flag();save();$('hint').textContent='Times filled. Check the unpaid break (default 60 minutes) and click Log shift before leaving.'
+}
+const official=Object.entries({'01-01':'New Year’s Day','04-09':'Day of Valor','05-01':'Labor Day','06-12':'Independence Day','08-21':'Ninoy Aquino Day','08-31':'National Heroes Day','11-01':'All Saints’ Day','11-30':'Bonifacio Day','12-08':'Immaculate Conception','12-24':'Christmas Eve','12-25':'Christmas Day','12-30':'Rizal Day','12-31':'Last day of the year'}).map(([d,title])=>({day:'2026-'+d,title}))
+function flag(){$('holiday').textContent=official.concat(db.events).filter(x=>x.day===fields.day.value).map(x=>'◆ '+x.title+' · Check your client schedule').join(' ')}
+fields.day.oninput=flag
+$('event').onsubmit=e=>{e.preventDefault();db.events.push(data(e.target));e.target.reset();save()}
+function extras(){
+ tick();flag();charts()
+ for(let id of ['profiles','dates']){
+ let box=$(id);box.replaceChildren()
+ let list=id==='profiles'?db.profiles:official.concat(db.events).sort((a,b)=>a.day.localeCompare(b.day))
+ if(!list.length)box.textContent='No saved profiles yet.'
+ for(let x of list){
+ let row=add(box,'div','');row.className='row'
+ add(row,'span',id==='profiles'?x.name+' · '+money(+x.rate)+'/hr · '+x.email:x.day+' · '+x.title)
+ if(id==='profiles')add(row,'button','Use for shift').onclick=()=>{if(edit)return alert('Finish editing first.');fields.client.value=x.name;fields.rate.value=x.rate;document.querySelector('nav button').click()}
+ if(!official.includes(x))add(row,'button','Remove').onclick=()=>{if(confirm('Remove this record?')){let a=id==='profiles'?db.profiles:db.events;a.splice(a.indexOf(x),1);save()}}
+ }}
+}
+const filtered=()=>db.logs.filter(x=>x.day.startsWith($('month').value))
+$('month').oninput=charts
+function charts(){
+ let rows=filtered(),box=$('charts');box.replaceChildren()
+ let total=add(box,'article','Gross earnings · '+duration(sum(rows,'minutes')));total.className='hero';add(total,'b',money(sum(rows,'cents')/100))
+ for(let k of ['Client','Month']){
+ let groups=new Map(),a=add(box,'article','');add(a,'h2','By '+k.toLowerCase())
+ for(let r of rows){let id=k==='Client'?r.client:r.day.slice(0,7);groups.set(id,(groups.get(id)||0)+r.cents)}
+ if(!rows.length)add(a,'p','No shifts for this period.')
+ for(let [id,v] of [...groups].sort((a,b)=>k==='Client'?b[1]-a[1]:b[0].localeCompare(a[0]))){
+ let bar=add(a,'div',id);bar.className='bar';add(bar,'span',money(v/100));let meter=add(bar,'progress','');meter.max=Math.max(1,...groups.values());meter.value=v;meter.setAttribute('aria-label',id)
+ }}
+}
+function download(name,content,type){
+ let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([content],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function matrix(){return [['Date','Client','Task','In','Out','Break min','Paid min','USD/hr','Gross USD'],...filtered().map(x=>[x.day,x.client,x.task,x.start,x.end,+x.pause,x.minutes,+x.rate,x.cents/100])]}
+$('csv').onclick=()=>download('shifts.csv','\ufeff'+matrix().map(row=>row.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+const xml=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+$('excel').onclick=()=>download('shifts.xml','<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Shifts"><Table>'+matrix().map(row=>'<Row>'+row.map(v=>'<Cell><Data ss:Type="'+(typeof v==='number'?'Number':'String')+'">'+xml(v)+'</Data></Cell>').join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>','application/xml')
+$('backup').onclick=()=>{if(db.timer)return alert('Finish the timer first.');download('bestie-'+today().slice(0,10)+'.json',JSON.stringify({version:1,logs:db.logs,people:db.people,profiles:db.profiles,events:db.events}),'application/json')}
+$('restore').onchange=async e=>{
+ let f=e.target.files[0];e.target.value='';if(!f)return
+ if(db.timer||edit)return alert('Finish your timer or edit first.')
+ try{
+ let b=JSON.parse(await f.text()),next={}
+ if(b.version!==1)throw Error()
+ for(let [k,keys] of Object.entries({logs:'day client task start end pause rate',people:'kind who action due',profiles:'name rate email',events:'day title'})){
+ next[k]=b[k].map(x=>{
+ let r={};for(let name of keys.split(' ')){if(typeof x[name]!=='string')throw Error();r[name]=x[name]}
+ if('rate'in r&&(!r.rate||!Number.isFinite(+r.rate)||+r.rate<0))throw Error()
+ if(k==='logs'){
+ r.minutes=(mins(r.end)-mins(r.start)+1440)%1440-r.pause
+ r.cents=Math.round(r.minutes*Math.round(r.rate*100)/60)
+ if(!Number.isSafeInteger(r.cents)||r.minutes<=0||r.minutes!==x.minutes||r.cents!==x.cents)throw Error()
+ }
+ return r})
+ }
+ if(confirm('Replace all saved records with '+next.logs.length+' shifts, '+next.profiles.length+' profiles, '+next.people.length+' reminders and '+next.events.length+' dates?')){
+ localStorage.setItem(key,JSON.stringify(next));db=next;render();alert('Backup restored.')}
+ }catch{alert('Could not restore. Check the backup format and browser storage space.')}
+}
+
 $('moment').oninput();calc();render()
 </script></html>
